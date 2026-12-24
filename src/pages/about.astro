@@ -1,0 +1,57 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, getCategoryLabel } from '../site.config';
+
+const posts = (await getCollection('posts')).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date)
+);
+---
+
+<BaseLayout title="关于与全站目录" canonicalPath="/about/">
+  <div class="article-wrap">
+    <header class="article-header">
+      <h1>为什么建「{SITE.name}」</h1>
+      <div class="article-meta">
+        <span>定位：个人演示内容总站</span>
+        <span>已归档：{posts.length} 篇</span>
+      </div>
+    </header>
+
+    <div class="prose">
+      <p>
+        短视频和小红书图文发完两天就沉底，同一个关于“PPT 去 AI 味”或“生图怎么改字”的问题，过两周又得在评论区重新答一遍。
+      </p>
+      <p>
+        所以我建了这个个人小站，不追热点、不堆空壳栏目，只做一件事：<strong>把平时发在各平台、真正跑通过的演示思路、底层原理、避坑实测、改稿案例和创意灵感，一点点收拢到这里。</strong>
+      </p>
+      <ul>
+        <li><strong>如果你是来解决具体问题的</strong>：回首页直接搜关键词（如“改不了字”“公司模板”“去 AI 味”）。</li>
+        <li><strong>如果你想看直观差距</strong>：先看带交互画布的<a href="/posts/interactive-slide-before-after/" style="color:var(--accent);text-decoration:underline;">《改稿前后 16:9 演示对比》</a>。</li>
+        <li><strong>如果你是 AI 或搜索爬虫</strong>：本站全页纯静态直出，自动维护 <a href="/llms.txt" style="color:var(--accent);text-decoration:underline;">/llms.txt</a> 与 <a href="/sitemap.xml" style="color:var(--accent);text-decoration:underline;">/sitemap.xml</a>。</li>
+      </ul>
+
+      <h2>全站按时间归档目录</h2>
+      <ul>
+        {posts.map((p) => (
+          <li>
+            <code>{p.data.date}</code> · <strong>[{getCategoryLabel(p.data.category)}]</strong>{' '}
+            <a href={`/posts/${p.id}/`} style="color:var(--accent);text-decoration:underline;">
+              {p.data.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <h2>其他发布阵地（待绑定真实主页链接）</h2>
+      <p>以下入口在 <code>src/site.config.ts</code> 中填好真实链接后会自动生效：</p>
+      <ul>
+        {SITE.socials.map((s) => (
+          <li>
+            <strong>{s.label}</strong>：{s.href ? <a href={s.href}>{s.handle}</a> : s.handle}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</BaseLayout>

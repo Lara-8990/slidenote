@@ -1,0 +1,97 @@
+---
+import '../styles/global.css';
+import { SITE } from '../site.config';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = SITE.description,
+  canonicalPath = '/',
+  jsonLd,
+} = Astro.props;
+
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — ${SITE.tagline}`;
+const currentPath = Astro.url.pathname;
+const canonicalUrl = new URL(canonicalPath, SITE.url).toString();
+const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    {ldList.map((item) => (
+      <script type="application/ld+json" set:html={JSON.stringify(item)} />
+    ))}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <span class="brand-cn">{SITE.name}</span>
+          <span class="brand-en">{SITE.enName}</span>
+        </a>
+        <nav class="nav" aria-label="主导航">
+          <a href="/" class={currentPath === '/' ? 'active' : ''}>全部内容</a>
+          <a href="/posts/interactive-slide-before-after/" class={currentPath.includes('interactive-slide') ? 'active' : ''}>交互样例</a>
+          <a href="/about/" class={currentPath.startsWith('/about') ? 'active' : ''}>关于与目录</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>{SITE.name}</strong> · {SITE.tagline}
+          <div style="margin-top:4px; font-size:12.5px;">
+            所有公域平台发布的演示思考、方法与案例均持续归档于此。
+          </div>
+        </div>
+        <div class="footer-links">
+          <a href="/about/">关于本站</a>
+          <a href="/llms.txt">llms.txt（AI 可读索引）</a>
+          <a href="/sitemap.xml">Sitemap</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // 自动为文章内的所有代码块加“复制”按钮，方便一键复制提示词
+      document.querySelectorAll('.prose pre').forEach((pre) => {
+        const btn = document.createElement('button');
+        btn.className = 'copy-code-btn';
+        btn.type = 'button';
+        btn.textContent = '复制';
+        btn.addEventListener('click', async () => {
+          const code = pre.querySelector('code')?.textContent || pre.textContent || '';
+          try {
+            await navigator.clipboard.writeText(code.trim());
+            btn.textContent = '已复制';
+            setTimeout(() => (btn.textContent = '复制'), 1800);
+          } catch {
+            btn.textContent = '请手动复制';
+          }
+        });
+        pre.appendChild(btn);
+      });
+    </script>
+  </body>
+</html>

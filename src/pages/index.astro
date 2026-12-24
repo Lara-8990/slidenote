@@ -1,0 +1,165 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, getCategoryLabel } from '../site.config';
+
+const posts = (await getCollection('posts')).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date)
+);
+
+// 只展示当前有内容的分类，绝不做空壳频道
+const categoryCounts = new Map<string, number>();
+for (const p of posts) {
+  categoryCounts.set(p.data.category, (categoryCounts.get(p.data.category) || 0) + 1);
+}
+const activeCategories = SITE.categories.filter((c) => (categoryCounts.get(c.id) || 0) > 0);
+
+const webSiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  alternateName: SITE.enName,
+  description: SITE.description,
+  url: SITE.url,
+  inLanguage: 'zh-CN',
+};
+---
+
+<BaseLayout canonicalPath="/" jsonLd={webSiteSchema}>
+  <div class="container">
+    <section class="hero">
+      <p class="hero-eyebrow">个人演示内容总站 · 持续沉淀中（已收录 {posts.length} 篇）</p>
+      <h1>{SITE.tagline}</h1>
+      <p class="hero-desc">
+        把散落在抖音、小红书、公众号的演讲与 AI 做 PPT 实战内容集中收拢在这里。每一篇都尽量做到：
+        <strong>问题讲清楚、原理讲透、案例给前后对照、工具不踩坑</strong>。
+      </p>
+    </section>
+
+    <section class="toolbar" aria-label="站内检索与分类筛选">
+      <div class="search-row">
+        <div class="search-wrap">
+          <input
+            type="search"
+            id="site-search"
+            class="search-input"
+            placeholder="搜痛点或关键词，如：AI味、改不了字、免费、公司模板、三栏画框..."
+            autocomplete="off"
+          />
+          <button type="button" id="search-clear" class="search-clear" aria-label="清空搜索">×</button>
+        </div>
+        <span class="count-note" id="result-count">共 {posts.length} 篇内容</span>
+      </div>
+
+      <div class="filter-tabs" role="tablist" aria-label="内容分类">
+        <button type="button" class="tab-btn active" data-cat="all" role="tab" aria-selected="true">
+          全部<span class="tab-count">{posts.length}</span>
+        </button>
+        {activeCategories.map((cat) => (
+          <button type="button" class="tab-btn" data-cat={cat.id} role="tab" aria-selected="false">
+            {cat.label}<span class="tab-count">{categoryCounts.get(cat.id)}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <section class="post-list" id="post-list" aria-label="文章列表">
+      {posts.map((post) => {
+        const searchBlob = [
+          post.data.title,
+          post.data.summary,
+          getCategoryLabel(post.data.category),
+          post.data.tags.join(' '),
+          post.data.faq.map((f) => `${f.q} ${f.a}`).join(' '),
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        return (
+          <article
+            class="post-row"
+            data-cat={post.data.category}
+            data-search={searchBlob}
+          >
+            <div class="post-meta-col">
+              <span class="post-cat">{getCategoryLabel(post.data.category)}</span>
+              <time class="post-date" datetime={post.data.date}>{post.data.date}</time>
+            </div>
+            <div>
+              <h2 class="post-title">
+                <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+              </h2>
+              <p class="post-summary">{post.data.summary}</p>
+              <div class="post-foot">
+                {post.data.demoComponent && <span class="demo-badge">含交互式 16:9 前后对比画布</span>}
+                {post.data.tags.map((tag) => (
+                  <span class="tag-pill">#{tag}</span>
+                ))}
+                {post.data.sourcePlatform && (
+                  <span>同步来源：{post.data.sourcePlatform}</span>
+                )}
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </section>
+
+    <div class="empty-state" id="empty-state">
+      没有找到匹配的内容，试试换个关键词（例如“AI味”“改不了字”“路线”），或点「全部」浏览。
+    </div>
+  </div>
+
+  <script>
+    const input = document.getElementById('site-search') as HTMLInputElement | null;
+    const clearBtn = document.getElementById('search-clear') as HTMLButtonElement | null;
+    const countEl = document.getElementById('result-count');
+    const emptyEl = document.getElementById('empty-state');
+    const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+    const rows = Array.from(document.querySelectorAll('.post-row')) as HTMLElement[];
+
+    let currentCat = 'all';
+
+    function applyFilter() {
+      const q = (input?.value || '').trim().toLowerCase();
+      const terms = q ? q.split(/\s+/) : [];
+      if (clearBtn) clearBtn.style.display = q ? 'block' : 'none';
+
+      let visible = 0;
+      for (const row of rows) {
+        const catOk = currentCat === 'all' || row.dataset.cat === currentCat;
+        const blob = row.dataset.search || '';
+        const textOk = terms.every((t) => blob.includes(t));
+        const show = catOk && textOk;
+        row.style.display = show ? '' : 'none';
+        if (show) visible++;
+      }
+
+      if (countEl) {
+        countEl.textContent = q || currentCat !== 'all' ? `筛选出 ${visible} 篇` : `共 ${visible} 篇内容`;
+      }
+      if (emptyEl) {
+        emptyEl.style.display = visible === 0 ? 'block' : 'none';
+      }
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        currentCat = tab.getAttribute('data-cat') || 'all';
+        tabs.forEach((t) => {
+          const on = t === tab;
+          t.classList.toggle('active', on);
+          t.setAttribute('aria-selected', String(on));
+        });
+        applyFilter();
+      });
+    });
+
+    input?.addEventListener('input', applyFilter);
+    clearBtn?.addEventListener('click', () => {
+      if (input) input.value = '';
+      applyFilter();
+      input?.focus();
+    });
+  </script>
+</BaseLayout>

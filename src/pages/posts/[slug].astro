@@ -1,0 +1,114 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import InteractiveSlideDemo from '../../components/InteractiveSlideDemo.astro';
+import { SITE, getCategoryLabel } from '../../site.config';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const catLabel = getCategoryLabel(post.data.category);
+const canonicalPath = `/posts/${post.id}/`;
+const pageUrl = new URL(canonicalPath, SITE.url).toString();
+
+// 自动注入 Article + FAQPage 结构化数据（人不可见，但搜索引擎与 AI 爬虫直接读懂）
+const schemas: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.data.title,
+    description: post.data.summary,
+    datePublished: post.data.date,
+    dateModified: post.data.updated || post.data.date,
+    inLanguage: 'zh-CN',
+    mainEntityOfPage: pageUrl,
+    author: {
+      '@type': 'Person',
+      name: SITE.author,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE.name,
+    },
+  },
+];
+
+if (post.data.faq.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: post.data.faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  });
+}
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.summary}
+  canonicalPath={canonicalPath}
+  jsonLd={schemas}
+>
+  <article class="article-wrap">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href="/">首页</a>
+      <span>/</span>
+      <span>{catLabel}</span>
+    </nav>
+
+    <header class="article-header">
+      <h1>{post.data.title}</h1>
+      <div class="article-meta">
+        <span>分类：{catLabel}</span>
+        <span>发布：{post.data.date}</span>
+        {post.data.updated && <span>更新：{post.data.updated}</span>}
+        {post.data.sourcePlatform && <span>同步来源：{post.data.sourcePlatform}</span>}
+      </div>
+    </header>
+
+    <section class="capsule" aria-label="核心结论速读">
+      <div class="capsule-label">一句话结论</div>
+      <p>{post.data.summary}</p>
+    </section>
+
+    {post.data.demoComponent === 'before-after-slide' && <InteractiveSlideDemo />}
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {post.data.faq.length > 0 && (
+      <section class="faq-section" aria-label="常见问题速答">
+        <h2>延伸常见问题</h2>
+        {post.data.faq.map((item, idx) => (
+          <details class="faq-item" open={idx === 0}>
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </section>
+    )}
+
+    <nav class="article-nav" aria-label="返回导航">
+      <a class="back-link" href="/">← 返回全部内容</a>
+      <div class="post-foot">
+        {post.data.tags.map((tag) => (
+          <span class="tag-pill">#{tag}</span>
+        ))}
+      </div>
+    </nav>
+  </article>
+</BaseLayout>

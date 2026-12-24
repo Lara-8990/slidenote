@@ -1,0 +1,393 @@
+---
+/**
+ * 方案 1（Astro）相对传统博客/文档站的最大优势：
+ * 可以直接在文章里嵌入真实的 16:9 交互式幻灯片前后对比画布，让读者一眼看懂“AI 味翻车 vs 专业重构”的差距。
+ */
+---
+
+<section class="slide-demo-wrap" aria-label="16:9 幻灯片改稿前后交互对比">
+  <div class="demo-bar">
+    <div class="demo-tabs" role="tablist">
+      <button type="button" class="demo-tab active" data-mode="after" role="tab" aria-selected="true">
+        <span class="dot ok"></span>重构定稿版（去 AI 味）
+      </button>
+      <button type="button" class="demo-tab" data-mode="before" role="tab" aria-selected="false">
+        <span class="dot bad"></span>常见 AI 直出翻车版
+      </button>
+    </div>
+    <label class="anno-toggle">
+      <input type="checkbox" id="toggle-anno" checked />
+      <span>显示改稿诊断要点</span>
+    </label>
+  </div>
+
+  <div class="stage-frame">
+    <!-- AFTER: Clean editorial Swiss slide (100% unobstructed) -->
+    <div class="slide-canvas mode-after active" data-panel="after">
+      <div class="sa-top">
+        <span class="sa-kicker">2026 Q4 业务复盘 · 渠道效率</span>
+        <span class="sa-page">04 / 12</span>
+      </div>
+      <div class="sa-headline">
+        砍掉 2 个低效投放渠道后，获客成本下降 34%，线索量反而净增 18%
+      </div>
+      <div class="sa-grid">
+        <div class="sa-hero-stat">
+          <div class="sa-big">-34<span class="sa-unit">%</span></div>
+          <div class="sa-stat-label">单条有效线索成本（¥142 → ¥94）</div>
+          <div class="sa-stat-note">预算未追加，全部由停投信息流冷启动组回收重配</div>
+        </div>
+        <div class="sa-bars">
+          <div class="sa-bar-title">各渠道单条线索成本对比（元）</div>
+          <div class="bar-row">
+            <span class="bar-name">信息流冷启动（已停）</span>
+            <div class="bar-track"><div class="bar-fill muted" style="width:92%"></div></div>
+            <span class="bar-val muted">¥218</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-name">行业垂类合作</span>
+            <div class="bar-track"><div class="bar-fill muted" style="width:64%"></div></div>
+            <span class="bar-val muted">¥151</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-name strong">老客裂变 + 痛点搜索</span>
+            <div class="bar-track"><div class="bar-fill focus" style="width:39%"></div></div>
+            <span class="bar-val focus">¥94</span>
+          </div>
+          <div class="sa-ask">
+            <strong>建议拍板：</strong>Q1 将剩余 25 万预算全部迁入「痛点搜索 + 老客裂变」，目标把均值压至 ¥85 内。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BEFORE: Typical AI Slop (intentional anti-pattern, 100% unobstructed) -->
+    <div class="slide-canvas mode-before" data-panel="before">
+      <div class="sb-header">
+        <div class="sb-badge">✨ Q4 营销工作深度复盘与赋能</div>
+        <div class="sb-title">多维度协同发力，全面构建增长新闭环</div>
+      </div>
+      <div class="sb-cards">
+        <div class="sb-card c1">
+          <div class="sb-icon">🚀</div>
+          <div class="sb-ctitle">降本增效成果显著</div>
+          <p>通过深度聚焦核心抓手，全面优化精细化投放矩阵，实现了获客成本的稳步下降，为公司高质量发展注入强劲动能，各项核心指标均达成预期目标……</p>
+        </div>
+        <div class="sb-card c2">
+          <div class="sb-icon">📊</div>
+          <div class="sb-ctitle">渠道生态持续赋能</div>
+          <p>积极探索多元化增长路径，打通线上线下全链路转化壁垒，沉淀高价值流量池，持续提升品牌势能与用户心智占领，构建可持续增长护城河……</p>
+        </div>
+        <div class="sb-card c3">
+          <div class="sb-icon">💡</div>
+          <div class="sb-ctitle">未来战略全面升级</div>
+          <p>下一阶段将继续秉持创新驱动理念，深化数据赋能机制，优化资源配置组合拳，打造行业标杆级增长引擎，助力业务迈向全新台阶……</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clean unobstructed annotation strip below canvas -->
+  <div class="anno-strip active" data-anno="after">
+    <div class="anno-item ok"><strong>① 结论型标题</strong><span>只读顶部标题就拿到核心成绩，不靠名词凑数</span></div>
+    <div class="anno-item ok"><strong>② 拆框留主角</strong><span>去掉所有圆角框，用 -34% 大数 + 1px 细线自然分栏</span></div>
+    <div class="anno-item ok"><strong>③ 全灰单高亮</strong><span>常规项压浅灰、唯一主色标胜出渠道，底部明确拍板诉求</span></div>
+  </div>
+  <div class="anno-strip" data-anno="before">
+    <div class="anno-item bad"><strong>问题 1：官话标题</strong><span>紫粉渐变配“赋能/闭环”套话，老板看 3 秒仍不知干了啥</span></div>
+    <div class="anno-item bad"><strong>问题 2：万年三栏框</strong><span>强行塞进 3 个等宽圆角卡片 + 左侧彩条 + emoji，一眼 AI</span></div>
+    <div class="anno-item bad"><strong>问题 3：数据蒸发</strong><span>真实成本与决策建议消失，字号小到会议室后排看不清</span></div>
+  </div>
+</section>
+
+<style>
+  .slide-demo-wrap {
+    margin: 28px 0 34px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .demo-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--line);
+  }
+  .demo-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .demo-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    padding: 6px 13px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot.ok { background: var(--ok); }
+  .dot.bad { background: var(--danger); }
+  .demo-tab.active[data-mode="after"] {
+    background: var(--ok);
+    border-color: var(--ok);
+    color: #fff;
+  }
+  .demo-tab.active[data-mode="before"] {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+  }
+  .demo-tab.active .dot {
+    background: #fff;
+  }
+  .anno-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .stage-frame {
+    padding: 16px;
+    background: #ebede8;
+  }
+  .slide-canvas {
+    display: none;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  }
+  .slide-canvas.active {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* AFTER SLIDE */
+  .mode-after {
+    background: #ffffff;
+    padding: 4.5% 5.5%;
+    justify-content: space-between;
+  }
+  .sa-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: clamp(9px, 1.15vw, 12px);
+    color: #6b7280;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 1.8%;
+  }
+  .sa-headline {
+    font-size: clamp(13px, 2.2vw, 21px);
+    font-weight: 800;
+    color: #111827;
+    line-height: 1.32;
+    margin: 2% 0 2.5%;
+  }
+  .sa-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.35fr;
+    gap: 5%;
+    flex: 1;
+    align-items: center;
+  }
+  .sa-hero-stat {
+    border-right: 1px solid #e5e7eb;
+    padding-right: 8%;
+  }
+  .sa-big {
+    font-size: clamp(30px, 6vw, 60px);
+    font-weight: 900;
+    color: #1d4ed8;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .sa-unit {
+    font-size: 0.55em;
+    margin-left: 2px;
+  }
+  .sa-stat-label {
+    margin-top: 8%;
+    font-size: clamp(10px, 1.25vw, 13px);
+    font-weight: 700;
+    color: #111827;
+  }
+  .sa-stat-note {
+    margin-top: 4%;
+    font-size: clamp(9px, 1.05vw, 11.5px);
+    color: #6b7280;
+    line-height: 1.5;
+  }
+  .sa-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .sa-bar-title {
+    font-size: clamp(9.5px, 1.15vw, 12px);
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 2px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 36% 1fr 14%;
+    align-items: center;
+    gap: 8px;
+    font-size: clamp(9px, 1.1vw, 12px);
+  }
+  .bar-name { color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-name.strong { color: #111827; font-weight: 700; }
+  .bar-track { height: 10px; background: #f3f4f6; border-radius: 2px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 2px; }
+  .bar-fill.muted { background: #cbd5e1; }
+  .bar-fill.focus { background: #1d4ed8; }
+  .bar-val { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar-val.muted { color: #6b7280; }
+  .bar-val.focus { color: #1d4ed8; font-weight: 800; }
+  .sa-ask {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #e5e7eb;
+    font-size: clamp(9.5px, 1.15vw, 12px);
+    color: #1f2937;
+    line-height: 1.5;
+  }
+
+  /* BEFORE SLIDE */
+  .mode-before {
+    background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 52%, #1e3a8a 100%);
+    padding: 5% 5%;
+    color: #fff;
+    justify-content: space-between;
+  }
+  .sb-header { text-align: center; }
+  .sb-badge {
+    display: inline-block;
+    font-size: clamp(8px, 1vw, 11px);
+    background: rgba(255, 255, 255, 0.16);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .sb-title {
+    font-size: clamp(13px, 2.2vw, 21px);
+    font-weight: 800;
+    background: linear-gradient(90deg, #f0abfc, #93c5fd);
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+  .sb-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3%;
+    flex: 1;
+    margin-top: 4%;
+    align-items: stretch;
+  }
+  .sb-card {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-left: 4px solid #a855f7;
+    border-radius: 12px;
+    padding: 8% 7%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sb-card.c2 { border-left-color: #38bdf8; }
+  .sb-card.c3 { border-left-color: #f472b6; }
+  .sb-icon { font-size: clamp(14px, 2vw, 20px); }
+  .sb-ctitle { font-size: clamp(10px, 1.3vw, 13px); font-weight: 700; }
+  .sb-card p {
+    margin: 0;
+    font-size: clamp(7.5px, 0.92vw, 10px);
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  /* Annotation strip below canvas */
+  .anno-strip {
+    display: none;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+  .anno-strip.active {
+    display: grid;
+  }
+  .slide-demo-wrap.hide-anno .anno-strip {
+    display: none !important;
+  }
+  @media (max-width: 680px) {
+    .anno-strip { grid-template-columns: 1fr; }
+  }
+  .anno-item {
+    font-size: 12.5px;
+    line-height: 1.55;
+    padding-left: 10px;
+    border-left: 2.5px solid var(--line-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .anno-item.ok { border-left-color: var(--ok); }
+  .anno-item.bad { border-left-color: var(--danger); }
+  .anno-item strong { color: var(--ink); font-size: 12.5px; }
+  .anno-item span { color: var(--muted); }
+</style>
+
+<script>
+  const wrap = document.querySelector('.slide-demo-wrap');
+  if (wrap) {
+    const tabs = wrap.querySelectorAll('.demo-tab');
+    const panels = wrap.querySelectorAll('.slide-canvas');
+    const annos = wrap.querySelectorAll('.anno-strip');
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-mode');
+        tabs.forEach((t) => {
+          const on = t === btn;
+          t.classList.toggle('active', on);
+          t.setAttribute('aria-selected', String(on));
+        });
+        panels.forEach((p) => {
+          p.classList.toggle('active', p.getAttribute('data-panel') === mode);
+        });
+        annos.forEach((a) => {
+          a.classList.toggle('active', a.getAttribute('data-anno') === mode);
+        });
+      });
+    });
+    const toggle = wrap.querySelector('#toggle-anno');
+    toggle?.addEventListener('change', (e) => {
+      wrap.classList.toggle('hide-anno', !(e.target as HTMLInputElement).checked);
+    });
+  }
+</script>
