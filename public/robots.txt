@@ -20,4 +20,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://example.com/sitemap.xml
+Sitemap: https://slidenote-ds9.pages.dev/sitemap.xml

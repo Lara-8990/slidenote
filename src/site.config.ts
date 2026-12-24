@@ -9,7 +9,7 @@ export const SITE = {
   description:
     '一个持续沉淀演讲演示与 AI 做 PPT 实战内容的个人总站。集中收纳高频痛点解答、底层原理、工具选型避坑、改稿前后案例与可复用提示词。',
   author: '主理人（待替换你的昵称）',
-  url: 'https://example.com',
+  url: 'https://slidenote-ds9.pages.dev',
   locale: 'zh-CN',
   // 你的公域平台入口（定好后填真实链接，留空会自动隐藏）
   socials: [
